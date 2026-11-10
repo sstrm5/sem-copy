@@ -4,7 +4,7 @@
 <html lang="ru">
     <head>
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <link rel="stylesheet" href="<c:url value='/styles.css'/>">
+        <link rel="stylesheet" href="<c:url value='/styles.css?v=ambient-2'/>">
         <title>Друзья — Купи-мне!</title>
     <script src="<c:url value='/scripts/theme.js'/>"></script></head>
     <body>

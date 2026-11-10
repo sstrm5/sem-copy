@@ -15,8 +15,8 @@
     --text-color: var(--dusty-taupe);
 
     --page-background: var(--light-yellow);
-    --ambient-light-warm: rgb(255 216 187 / 65%);
-    --ambient-light-soft: rgb(250 225 154 / 52%);
+    --ambient-light-warm: rgb(249 191 157 / 74%);
+    --ambient-light-soft: rgb(244 215 127 / 65%);
 }
 
 body {
@@ -32,8 +32,8 @@ body::before,
 body::after {
     content: '';
     position: fixed;
-    width: 78vw;
-    height: 72vh;
+    width: 66vw;
+    height: 68vh;
     z-index: -1;
     pointer-events: none;
 }
@@ -42,21 +42,21 @@ body::before {
     top: 0;
     left: 0;
     background: radial-gradient(ellipse at center, var(--ambient-light-warm), transparent 70%);
-    --ambient-drift-x: 22%;
-    --ambient-drift-y: 26%;
+    --ambient-drift-x: 48%;
+    --ambient-drift-y: 34%;
 }
 
 body::after {
     right: 0;
     bottom: 0;
     background: radial-gradient(ellipse at center, var(--ambient-light-soft), transparent 70%);
-    --ambient-drift-x: -22%;
-    --ambient-drift-y: -26%;
+    --ambient-drift-x: -46%;
+    --ambient-drift-y: -38%;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-    body::before { animation: ambient-drift 34s ease-in-out infinite; }
-    body::after { animation: ambient-drift 40s ease-in-out -10s infinite; }
+    body::before { animation: ambient-drift 16s ease-in-out -3s infinite; }
+    body::after { animation: ambient-drift 21s ease-in-out -7s infinite; }
 }
 
 @keyframes ambient-drift {
@@ -1070,8 +1070,8 @@ button {
     --pale-oak: #9e8470;
     --dusty-taupe: #d8cec2;
     --text-color: #ededeb;
-    --ambient-light-warm: rgb(127 63 25 / 34%);
-    --ambient-light-soft: rgb(154 102 39 / 23%);
+    --ambient-light-warm: rgb(166 79 35 / 48%);
+    --ambient-light-soft: rgb(151 107 39 / 36%);
 }
 [data-theme="dark"] .purchase-page .purchase-request > .request-heading { background-color: #3f2f26; }
 [data-theme="dark"] input,

@@ -34,7 +34,17 @@ public class PurchaseServlet extends HttpServlet {
         }
         long id;
         try { id=id(req); } catch(IllegalArgumentException e) { resp.sendError(404); return; }
-        if(!req.getPathInfo().matches("/[1-9][0-9]*(/receipt)?")) {resp.sendError(404);return;}
+        if(!req.getPathInfo().matches("/[1-9][0-9]*(/receipt|/chat)?")) {resp.sendError(404);return;}
+        if (req.getPathInfo().endsWith("/chat")) {
+            var messages = dao.chatMessages(id, user);
+            if (messages == null) {
+                resp.sendError(404);
+                return;
+            }
+            req.setAttribute("chatMessages", messages);
+            req.getRequestDispatcher("/WEB-INF/purchases/chat-messages.jsp").forward(req, resp);
+            return;
+        }
         var purchase=dao.get(id,user); if(purchase==null) {resp.sendError(404);return;}
         if(req.getPathInfo().endsWith("/receipt")) {
             var receipt=dao.receipt(id,user); byte[] bytes=(byte[])receipt.get("receipt_data");
@@ -43,6 +53,12 @@ public class PurchaseServlet extends HttpServlet {
             resp.setHeader("X-Content-Type-Options","nosniff"); resp.setHeader("Cache-Control","private, no-store");
             resp.getOutputStream().write(bytes);return;
         }
+        var messages = dao.chatMessages(id, user);
+        if (messages == null) {
+            resp.sendError(404);
+            return;
+        }
+        req.setAttribute("chatMessages", messages);
         req.setAttribute("purchase",purchase);
         boolean owner=user.equals(purchase.get("shopper_id")); req.setAttribute("owner",owner);
         if(owner && "PLANNED".equals(purchase.get("code")))
@@ -69,6 +85,24 @@ public class PurchaseServlet extends HttpServlet {
             }
             long id=id(req);
             switch(action==null?"":action) {
+                case "chat" -> {
+                    if (!("/" + id).equals(req.getPathInfo())) {
+                        resp.sendError(404);
+                        return;
+                    }
+                    String input = req.getParameter("message");
+                    String message = input == null ? "" : input.strip();
+                    if (message.isEmpty() || message.length() > 1000 || message.indexOf(0) >= 0) {
+                        req.setAttribute("chatDraft", input);
+                        throw new IllegalArgumentException("Напишите сообщение длиной до 1000 символов.");
+                    }
+                    if (!dao.sendChatMessage(id, user, message)) {
+                        resp.sendError(404);
+                        return;
+                    }
+                    resp.sendRedirect(req.getContextPath() + "/purchases/" + id + "#purchase-chat");
+                    return;
+                }
                 case "paid", "unpaid" -> dao.payment(id,user,Long.parseLong(req.getParameter("requestId")),"paid".equals(action));
                 case "add" -> dao.add(id,user,Long.parseLong(req.getParameter("requestId")));
                 case "remove" -> dao.remove(id,user,Long.parseLong(req.getParameter("requestId")));

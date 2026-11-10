@@ -234,4 +234,13 @@ INSERT INTO buy_request_statuses (code, name) VALUES ('DRAFT', 'Черновик
 INSERT INTO buy_item_statuses (code, name) VALUES ('BOUGHT', 'Куплено как просили'), ('QUANTITY_CHANGED', 'Куплено другое количество'), ('REPLACEMENT', 'Предложена замена'), ('NOT_FOUND', 'Товар не найден'), ('NOT_BOUGHT', 'Не куплен') ON CONFLICT DO NOTHING;
 ALTER TABLE purchase ADD COLUMN IF NOT EXISTS receipt_data BYTEA;
 ALTER TABLE purchase ADD COLUMN IF NOT EXISTS receipt_type VARCHAR(30);
+CREATE TABLE IF NOT EXISTS purchase_chat_messages (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    purchase_id BIGINT NOT NULL REFERENCES purchase (id) ON DELETE CASCADE,
+    author_id BIGINT NOT NULL REFERENCES users (id),
+    body TEXT NOT NULL CHECK (char_length(btrim(body)) BETWEEN 1 AND 1000),
+    sent_at TIMESTAMPTZ NOT NULL DEFAULT clock_timestamp()
+);
+CREATE INDEX IF NOT EXISTS idx_purchase_chat_messages_purchase_id_id
+    ON purchase_chat_messages (purchase_id, id DESC);
 COMMIT;

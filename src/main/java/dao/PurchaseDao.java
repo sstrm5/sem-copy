@@ -8,6 +8,13 @@ import java.util.*;
 
  
 public class PurchaseDao {
+    private static final String PARTICIPANT = """
+            (p.shopper_id = ? OR EXISTS (
+                SELECT 1 FROM assigned_buy_requests a
+                JOIN buy_requests b ON b.id = a.buy_request_id
+                WHERE a.purchase_id = p.id AND b.user_id = ?
+            ))
+            """;
     private final JdbcTemplate db;
     private final TransactionTemplate tx;
     public PurchaseDao(JdbcTemplate db) {
@@ -69,8 +76,8 @@ public class PurchaseDao {
             SELECT p.id, p.shopper_id, s.code, s.name, r.bank, r.phone_number,
                    p.receipt_data IS NOT NULL AS has_receipt
             FROM purchase p JOIN purchase_statuses s ON s.id=p.status_id JOIN requisites r ON r.id=p.requisite_id
-            WHERE p.id=? AND (p.shopper_id=? OR EXISTS(SELECT 1 FROM assigned_buy_requests a JOIN buy_requests b ON b.id=a.buy_request_id WHERE a.purchase_id=p.id AND b.user_id=?))
-            """, id,user,user);
+            WHERE p.id=? AND
+            """ + PARTICIPANT, id,user,user);
         if(rows.isEmpty()) return null;
         var p=rows.getFirst();
         var requests=db.queryForList("""
@@ -199,6 +206,32 @@ public class PurchaseDao {
             JOIN buy_requests b ON b.id=a.buy_request_id WHERE b.id=? AND (b.user_id=? OR p.shopper_id=?) ORDER BY p.id
             """,request,user,user);
     }
+    public List<Map<String, Object>> chatMessages(long id, long user) {
+        // The left join distinguishes a visible empty chat from an inaccessible purchase.
+        var rows = db.queryForList("""
+                SELECT m.id, m.author_id, u.login, m.body,
+                       to_char(m.sent_at AT TIME ZONE 'Europe/Moscow', 'DD.MM HH24:MI') AS sent_at_label
+                FROM purchase p
+                LEFT JOIN LATERAL (
+                    SELECT id, author_id, body, sent_at FROM purchase_chat_messages
+                    WHERE purchase_id = p.id ORDER BY id DESC LIMIT 100
+                ) m ON TRUE
+                LEFT JOIN users u ON u.id = m.author_id
+                WHERE p.id = ? AND
+                """ + PARTICIPANT + " ORDER BY m.id", id, user, user);
+        if (rows.isEmpty()) {
+            return null;
+        }
+        return rows.getFirst().get("id") == null ? List.of() : rows;
+    }
+
+    public boolean sendChatMessage(long id, long user, String message) {
+        return db.update("""
+                INSERT INTO purchase_chat_messages (purchase_id, author_id, body)
+                SELECT p.id, ?, ? FROM purchase p WHERE p.id = ? AND
+                """ + PARTICIPANT, user, message, id, user, user) == 1;
+    }
+
     public Map<String,Object> receipt(long id,long user) {
         if(get(id,user)==null) return null;
         return db.queryForMap("SELECT receipt_data,receipt_type FROM purchase WHERE id=?",id);

@@ -88,6 +88,33 @@ class PurchaseIntegrationTest {
         long otherPurchase=purchase(other);dao.add(otherPurchase,other,second);dao.start(otherPurchase,other);
         assertFalse(dao.available(shopper,p).containsKey(login));
     }
+    @Test void chatIsScopedToThePurchaseAndItsCurrentParticipants() {
+        long request = request();
+        long trip = purchase(shopper);
+        long separateTrip = purchase(shopper);
+
+        assertTrue(dao.chatMessages(trip, shopper).isEmpty());
+        assertNull(dao.chatMessages(trip, author));
+        assertFalse(dao.sendChatMessage(trip, author, "До добавления запроса"));
+
+        dao.add(trip, shopper, request);
+        assertTrue(dao.sendChatMessage(trip, shopper, "Я в магазине"));
+        assertTrue(dao.sendChatMessage(trip, author, "Возьми хлеб"));
+        assertFalse(dao.sendChatMessage(trip, other, "Постороннее сообщение"));
+        assertNull(dao.chatMessages(trip, other));
+        assertTrue(dao.chatMessages(separateTrip, shopper).isEmpty());
+
+        var messages = dao.chatMessages(trip, author);
+        assertEquals(List.of("Я в магазине", "Возьми хлеб"),
+                messages.stream().map(message -> message.get("body")).toList());
+        assertEquals(author, messages.getLast().get("author_id"));
+
+        dao.remove(trip, shopper, request);
+        assertNull(dao.chatMessages(trip, author));
+        assertFalse(dao.sendChatMessage(trip, author, "После удаления запроса"));
+        assertEquals(2, dao.chatMessages(trip, shopper).size());
+    }
+
     @Test void fullCycleAndPrivacy() {
         long r=request(),p=purchase(shopper),p2=purchase(other);
         assertNull(dao.get(p,author));

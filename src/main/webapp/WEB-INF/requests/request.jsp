@@ -33,7 +33,7 @@
             <span class="requisite-badge status-badge" data-status="${buyRequest.expired and buyRequest.statusCode eq 'PENDING' ? 'EXPIRED' : buyRequest.statusCode}"><c:out value="${buyRequest.expired and buyRequest.statusCode eq 'PENDING' ? 'Срок истёк' : buyRequest.statusName}"/></span>
         </div>
         <p>Автор: <a href="<c:url value='/profile/id${buyRequest.userId}'/>" class="text-link"><c:out value="${buyRequest.authorLogin}"/></a></p>
-        <p>Актуален до: <c:out value="${buyRequest.validUntilLabel}"/> МСК</p>
+        <p><time datetime="${buyRequest.validUntil}" data-valid-until><c:out value="${buyRequest.remainingValidityLabel}"/></time></p>
         <p>Последнее обновление:
             <time datetime="${buyRequest.updatedAt}"><c:out value="${buyRequest.updatedAtLabel}"/> МСК</time>
         </p>
@@ -73,7 +73,7 @@
     <c:forEach items="${buyRequest.items}" var="item">
         <article class="request-card shopping-item">
             <div class="request-heading">
-                <h3><c:out value="${item.name}"/></h3>
+                <h3><span class="rainbow-product"><c:out value="${item.name}"/></span></h3>
                 <span class="shopping-item-quantity">· <fmt:formatNumber value="${item.unitName eq 'шт.' or item.unitName eq 'шт' ? item.quantity - item.quantity % 1 : item.quantity}" maxFractionDigits="3"/> <c:out value="${item.unitName}"/></span>
             </div>
             <c:if test="${item.maxUnitPrice ne null}"><p>Цена за единицу: до <fmt:formatNumber value="${item.maxUnitPrice}" minFractionDigits="0" maxFractionDigits="0"/> ₽</p></c:if>
@@ -86,5 +86,6 @@
         <a href="<c:url value='/start-request'/>" class="button-link">Новый запрос</a>
     </c:if>
 </main>
+    <script src="<c:url value='/scripts/request-validity.js'/>" defer></script>
 </body>
 </html>

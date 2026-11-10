@@ -2,6 +2,7 @@ package domain;
 
 import lombok.Data;
 
+import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
@@ -10,7 +11,6 @@ import java.util.List;
 @Data
 public class BuyRequest {
     public static final ZoneId TIME_ZONE = ZoneId.of("Europe/Moscow");
-    private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
     private static final DateTimeFormatter UPDATE_FORMAT = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
 
     private Long id;
@@ -28,8 +28,14 @@ public class BuyRequest {
     private List<BuyRequestItem> items = List.of();
     private List<LookupValue> recipients = List.of();
 
-    public String getValidUntilLabel() {
-        return DATE_FORMAT.format(validUntil.atZoneSameInstant(TIME_ZONE));
+    public String getRemainingValidityLabel() {
+        Duration remaining = Duration.between(OffsetDateTime.now(), validUntil);
+        if (remaining.isNegative() || remaining.isZero()) {
+            return "Срок истёк";
+        }
+        long minutes = remaining.toMinutes();
+        return minutes == 0 ? "Актуален ещё меньше минуты"
+                : "Актуален ещё %d ч %d мин".formatted(minutes / 60, minutes % 60);
     }
 
     public String getUpdatedAtLabel() {

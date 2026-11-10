@@ -39,7 +39,7 @@
                                     value="${buyRequest.expired and buyRequest.statusCode eq 'PENDING' ? 'Срок истёк' : buyRequest.statusName}"/></span>
                         </div>
                         <c:if test="${incoming}"><p>От: <c:out value="${buyRequest.authorLogin}"/></p></c:if>
-                        <p>Актуален до: <c:out value="${buyRequest.validUntilLabel}"/> МСК</p>
+                        <p><time datetime="${buyRequest.validUntil}" data-valid-until><c:out value="${buyRequest.remainingValidityLabel}"/></time></p>
                         <p class="request-hint">Последнее обновление:
                             <time datetime="${buyRequest.updatedAt}"><c:out value="${buyRequest.updatedAtLabel}"/> МСК
                             </time>
@@ -76,5 +76,6 @@
             </nav>
             </div>
         </main>
-    </body>
+        <script src="<c:url value='/scripts/request-validity.js'/>" defer></script>
+</body>
 </html>

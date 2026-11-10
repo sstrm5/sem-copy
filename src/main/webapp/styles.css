@@ -1073,3 +1073,74 @@ input[type="reset"],
 .button-link-plain {
     border-radius: 0 !important;
 }
+
+.rainbow-product {
+    color: #92526f;
+}
+
+@supports (background-clip: text) {
+    .rainbow-product {
+        background-image: linear-gradient(95deg, #b12449, #945000, #476522, #146b69, #294caa, #843789);
+        background-clip: text;
+        color: transparent;
+    }
+
+    [data-theme="dark"] .rainbow-product {
+        background-image: linear-gradient(95deg, #ff91ae, #ffd17a, #b3db80, #86e1d9, #a4baff, #e9a7ff);
+    }
+}
+
+@media (forced-colors: active) {
+    .rainbow-product {
+        background: none;
+        color: CanvasText;
+    }
+}
+
+.purchase-chat-history {
+    max-height: 22rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.purchase-chat-messages {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: .65rem;
+}
+
+.purchase-chat-messages li {
+    padding: .65rem .85rem;
+    border-inline-start: 3px solid var(--pale-oak);
+    border-radius: .5rem;
+    background: var(--linen);
+}
+
+.purchase-chat-messages .purchase-chat-own {
+    border-inline-start-color: var(--dusty-taupe);
+    background: var(--lemon-chiffon);
+}
+
+.purchase-chat-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem .75rem;
+    align-items: baseline;
+    overflow-wrap: anywhere;
+}
+
+.purchase-chat-meta span {
+    font-size: .8em;
+}
+
+.purchase-chat-messages p {
+    margin: .3rem 0 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.purchase-chat textarea {
+    resize: vertical;
+}

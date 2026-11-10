@@ -29,7 +29,7 @@ public class MainListener implements ServletContextListener {
     public static final String REQUISITE_SERVICE_ATTRIBUTE = "requisiteService";
     public static final String USER_SERVICE_ATTRIBUTE = "userService";
     public static final String BUY_REQUEST_SERVICE_ATTRIBUTE = "buyRequestService";
-    private static final boolean SHOW_STYLED_ERROR_PAGES = false;
+    private static final boolean SHOW_STYLED_ERROR_PAGES = true;
 
     @Override
     public void contextInitialized(ServletContextEvent sce) {

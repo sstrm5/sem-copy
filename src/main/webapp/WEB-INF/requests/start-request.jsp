@@ -7,7 +7,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><c:out value="${requestTitle}"/> — Купи-мне!</title>
-    <link rel="stylesheet" href="<c:url value='/styles.css?v=ambient-2'/>">
+    <link rel="stylesheet" href="<c:url value='/styles.css?v=square-recipients'/>">
     <script src="<c:url value='/scripts/buy-request.js'/>" defer></script>
 <script src="<c:url value='/scripts/theme.js'/>"></script></head>
 <body>

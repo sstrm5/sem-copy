@@ -35,7 +35,7 @@ public class PurchaseDao {
     }
     public Map<String,List<Map<String,Object>>> available(long user, long purchase) {
         var rows = db.queryForList("""
-            SELECT r.id, u.login, r.comment, r.valid_until FROM buy_requests r
+            SELECT r.id, u.login, r.comment, r.valid_until, r.created_at FROM buy_requests r
             JOIN users u ON u.id=r.user_id JOIN buy_request_statuses s ON s.id=r.status_id
             JOIN buy_requests_recipients rr ON rr.buy_request_id=r.id
             WHERE rr.user_id=? AND s.code IN ('PENDING','ADDED') AND r.valid_until>CURRENT_TIMESTAMP
@@ -73,7 +73,7 @@ public class PurchaseDao {
     }
     public Map<String,Object> get(long id,long user) {
         var rows=db.queryForList("""
-            SELECT p.id, p.shopper_id, s.code, s.name, r.bank, r.phone_number,
+            SELECT p.id, p.shopper_id, p.created_at, s.code, s.name, r.bank, r.phone_number,
                    p.receipt_data IS NOT NULL AS has_receipt
             FROM purchase p JOIN purchase_statuses s ON s.id=p.status_id JOIN requisites r ON r.id=p.requisite_id
             WHERE p.id=? AND
@@ -81,7 +81,7 @@ public class PurchaseDao {
         if(rows.isEmpty()) return null;
         var p=rows.getFirst();
         var requests=db.queryForList("""
-            SELECT b.id, b.user_id, u.login, b.comment, b.total_amount_due, b.is_paid_back, b.paid_back_at, s.code, s.name
+            SELECT b.id, b.user_id, u.login, b.comment, b.created_at, b.total_amount_due, b.is_paid_back, b.paid_back_at, s.code, s.name
             FROM assigned_buy_requests a JOIN buy_requests b ON b.id=a.buy_request_id
             JOIN users u ON u.id=b.user_id JOIN buy_request_statuses s ON s.id=b.status_id
             WHERE a.purchase_id=? AND (?= ? OR b.user_id=?) ORDER BY b.id
@@ -201,7 +201,7 @@ public class PurchaseDao {
     }
     public List<Map<String,Object>> requestPurchases(long request,long user) {
         return db.queryForList("""
-            SELECT p.id, p.shopper_id, u.login, s.code, s.name, b.is_paid_back, b.total_amount_due FROM assigned_buy_requests a JOIN purchase p ON p.id=a.purchase_id
+            SELECT p.id, p.shopper_id, p.created_at, u.login, s.code, s.name, b.is_paid_back, b.total_amount_due FROM assigned_buy_requests a JOIN purchase p ON p.id=a.purchase_id
             JOIN users u ON u.id=p.shopper_id JOIN purchase_statuses s ON s.id=p.status_id
             JOIN buy_requests b ON b.id=a.buy_request_id WHERE b.id=? AND (b.user_id=? OR p.shopper_id=?) ORDER BY p.id
             """,request,user,user);

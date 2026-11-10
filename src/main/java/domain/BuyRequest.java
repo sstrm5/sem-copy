@@ -6,6 +6,7 @@ import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.Date;
 import java.util.List;
 
 @Data
@@ -27,6 +28,10 @@ public class BuyRequest {
     private String statusCode;
     private List<BuyRequestItem> items = List.of();
     private List<LookupValue> recipients = List.of();
+
+    public Date getCreatedDate() {
+        return Date.from(createdAt.toInstant());
+    }
 
     public String getRemainingValidityLabel() {
         Duration remaining = Duration.between(OffsetDateTime.now(), validUntil);

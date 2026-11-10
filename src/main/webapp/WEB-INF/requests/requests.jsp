@@ -1,12 +1,13 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="shop" tagdir="/WEB-INF/tags" %>
 <!DOCTYPE html>
 <html lang="ru">
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Запросы — Купи-мне!</title>
-        <link rel="stylesheet" href="<c:url value='/styles.css?v=ambient-2'/>">
+        <link rel="stylesheet" href="<c:url value='/styles.css?v=created-at'/>">
     <script src="<c:url value='/scripts/theme.js'/>"></script></head>
     <body>
         <%@ include file="/WEB-INF/fragments/header.jspf" %>
@@ -34,7 +35,7 @@
                 <a href="<c:url value='/requests/${buyRequest.id}'/>" class="button-link-plain request">
                     <article class="request-card">
                         <div class="request-heading">
-                            <h3>Запрос №${buyRequest.id}</h3>
+                            <h3><shop:created-at value="${buyRequest.createdDate}" /></h3>
                             <span class="requisite-badge status-badge" data-status="${buyRequest.expired and buyRequest.statusCode eq 'PENDING' ? 'EXPIRED' : buyRequest.statusCode}"><c:out
                                     value="${buyRequest.expired and buyRequest.statusCode eq 'PENDING' ? 'Срок истёк' : buyRequest.statusName}"/></span>
                         </div>

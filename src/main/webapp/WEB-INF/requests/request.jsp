@@ -1,5 +1,6 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="shop" tagdir="/WEB-INF/tags" %>
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <fmt:setLocale value="ru_RU"/>
 <!DOCTYPE html>
@@ -7,8 +8,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Запрос №${buyRequest.id} — Купи-мне!</title>
-    <link rel="stylesheet" href="<c:url value='/styles.css?v=ambient-2'/>">
+    <title>Запрос — Купи-мне!</title>
+    <link rel="stylesheet" href="<c:url value='/styles.css?v=created-at'/>">
 <script src="<c:url value='/scripts/theme.js'/>"></script></head>
 <body>
 <%@ include file="/WEB-INF/fragments/header.jspf" %>
@@ -29,7 +30,7 @@
     </div></c:if>
     <section class="request-card">
         <div class="request-heading">
-            <h2>Запрос №${buyRequest.id}</h2>
+            <h2><shop:created-at value="${buyRequest.createdDate}" /></h2>
             <span class="requisite-badge status-badge" data-status="${buyRequest.expired and buyRequest.statusCode eq 'PENDING' ? 'EXPIRED' : buyRequest.statusCode}"><c:out value="${buyRequest.expired and buyRequest.statusCode eq 'PENDING' ? 'Срок истёк' : buyRequest.statusName}"/></span>
         </div>
         <p>Автор: <a href="<c:url value='/profile/id${buyRequest.userId}'/>" class="text-link"><c:out value="${buyRequest.authorLogin}"/></a></p>
@@ -51,7 +52,7 @@
     <c:if test="${not empty requestPurchases}">
         <section class="request-card"><h3>Походы с этим запросом</h3>
             <c:forEach items="${requestPurchases}" var="p">
-                <p><a class="text-link" href="<c:url value='/purchases/${p.id}'/>">Поход №${p.id}</a> · <c:out value="${p.login}"/> · <c:out value="${p.name}"/></p>
+                <p><a class="text-link" href="<c:url value='/purchases/${p.id}'/>"><shop:created-at value="${p.created_at}" /></a> · <c:out value="${p.login}"/> · <c:out value="${p.name}"/></p>
                 <c:if test="${p.code eq 'COMPLETED'}">
                     <div class="purchase-total"><span>К возврату</span><strong><fmt:formatNumber value="${p.total_amount_due}" maxFractionDigits="2"/> ₽</strong></div>
                     <p><span class="requisite-badge status-badge" data-status="${p.total_amount_due le 0 or p.is_paid_back ? 'PAID' : 'UNPAID'}">${p.total_amount_due le 0 ? 'Возврат денег не требуется' : (p.is_paid_back ? 'Деньги возвращены' : 'Ожидается возврат денег')}</span></p>

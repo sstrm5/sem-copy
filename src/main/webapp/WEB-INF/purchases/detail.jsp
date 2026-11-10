@@ -1,14 +1,15 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="shop" tagdir="/WEB-INF/tags" %>
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <fmt:setLocale value="ru_RU"/>
-<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Закупки — Купи-мне!</title><link rel="stylesheet" href="<c:url value='/styles.css?v=ambient-2'/>"><script src="<c:url value='/scripts/theme.js'/>"></script></head><body>
+<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Закупки — Купи-мне!</title><link rel="stylesheet" href="<c:url value='/styles.css?v=created-at'/>"><script src="<c:url value='/scripts/theme.js'/>"></script></head><body>
 <%@ include file="/WEB-INF/fragments/header.jspf" %>
 <main class="requests-container request-detail purchase-page">
 <%@ include file="/WEB-INF/error-notice.jspf" %>
 
 <a class="button-link-plain" href="<c:url value='/purchases'/>">← Мои походы</a>
-<section class="request-card"><div class="request-heading"><h2>Поход №${purchase.id}</h2><span class="requisite-badge status-badge" data-status="${purchase.code}"><c:out value="${purchase.name}"/></span></div>
+<section class="request-card"><div class="request-heading"><h2><shop:created-at value="${purchase.created_at}" /></h2><span class="requisite-badge status-badge" data-status="${purchase.code}"><c:out value="${purchase.name}"/></span></div>
 <p>Реквизиты: <c:out value="${purchase.bank}"/> · <c:out value="${purchase.phone_number}"/></p>
 <c:if test="${purchase.has_receipt}"><a class="text-link" href="<c:url value='/purchases/${purchase.id}/receipt'/>">Посмотреть чек</a></c:if></section>
 <section class="request-card purchase-chat" id="purchase-chat" aria-labelledby="purchase-chat-title">
@@ -34,14 +35,14 @@
 <div class="purchase-sender-group"><h4><c:out value="${group.key}"/></h4>
 <c:forEach items="${group.value}" var="r"><form method="post" class="purchase-choice">
 <input type="hidden" name="csrfToken" value="${sessionScope.purchaseCsrf}"><input type="hidden" name="action" value="add"><input type="hidden" name="requestId" value="${r.id}">
-<a class="text-link" href="<c:url value='/requests/${r.id}'/>">Запрос №${r.id}</a>
+<a class="text-link" href="<c:url value='/requests/${r.id}'/>"><shop:created-at value="${r.created_at}" /></a>
 <span class="purchase-choice-comment"><c:out value="${r.comment}"/></span><button class="button-link">Добавить</button>
 </form></c:forEach></div>
 </c:forEach></section>
 </c:if>
 <c:if test="${empty purchase.requests}"><p class="request-card">В походе пока нет запросов. Запросы, сборку которых начал другой покупатель, удаляются автоматически.</p></c:if>
 <c:forEach items="${purchase.requests}" var="r">
-<section class="request-card purchase-request ${empty r.comment ? 'purchase-request-without-comment' : ''}"><div class="request-heading"><h3>Запрос №${r.id} · <c:out value="${r.login}"/></h3><span class="requisite-badge status-badge" data-status="${r.code}"><c:out value="${r.name}"/></span></div>
+<section class="request-card purchase-request ${empty r.comment ? 'purchase-request-without-comment' : ''}"><div class="request-heading"><h3><shop:created-at value="${r.created_at}" /> <span class="creation-author"><c:out value="${r.login}"/></span></h3><span class="requisite-badge status-badge" data-status="${r.code}"><c:out value="${r.name}"/></span></div>
 <c:if test="${not empty r.comment}"><p><c:out value="${r.comment}"/></p></c:if>
 <c:if test="${owner and purchase.code eq 'PLANNED'}"><form method="post"><input type="hidden" name="csrfToken" value="${sessionScope.purchaseCsrf}"><input type="hidden" name="action" value="remove"><input type="hidden" name="requestId" value="${r.id}"><button type="submit" class="text-link purchase-remove">Убрать из закупки</button></form></c:if>
 <c:forEach items="${r.items}" var="i"><article class="purchase-item"><h3><span class="rainbow-product"><c:out value="${i.item_name}"/></span> · <fmt:formatNumber value="${i.unit_name eq 'шт.' or i.unit_name eq 'шт' ? i.requested_quantity - i.requested_quantity % 1 : i.requested_quantity}" maxFractionDigits="3"/> <c:out value="${i.unit_name}"/></h3>

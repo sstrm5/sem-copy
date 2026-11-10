@@ -708,14 +708,37 @@ button {
     padding: 10px;
     margin: 0;
     border: 1px solid var(--pale-oak);
-    border-radius: 8px;
     cursor: pointer;
 }
 
-.request-recipient input {
-    width: auto;
+.request-recipient input[type="checkbox"] {
+    appearance: none;
+    display: grid;
+    place-content: center;
+    box-sizing: border-box;
+    width: 1rem;
+    height: 1rem;
+    padding: 0;
     flex-shrink: 0;
-    accent-color: var(--text-color);
+    border: 1px solid var(--text-color);
+    border-radius: 0;
+    background-color: var(--page-background);
+    color: var(--text-color);
+    cursor: pointer;
+}
+
+.request-recipient input:checked::before {
+    content: '';
+    width: .3rem;
+    height: .55rem;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: translateY(-1px) rotate(45deg);
+}
+
+.request-recipient input:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
 }
 
 .request-recipient:has(input:checked) {
@@ -1178,4 +1201,38 @@ input[type="reset"],
 
 .purchase-chat textarea {
     resize: vertical;
+}
+
+.creation-stamp {
+    display: inline-flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: .3em .6em;
+    font-variant-numeric: tabular-nums;
+}
+
+.creation-date {
+    color: #694a36;
+    font-weight: 750;
+}
+
+.creation-time {
+    padding: .22em .52em;
+    border-radius: .45em;
+    background: var(--lemon-chiffon);
+    color: #694a36;
+    font-size: .7em;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.creation-author {
+    font-size: .8em;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+[data-theme="dark"] .creation-date,
+[data-theme="dark"] .creation-time {
+    color: var(--text-color);
 }
